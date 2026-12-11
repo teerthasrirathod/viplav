@@ -1,0 +1,69 @@
+# Builds the downloadable app for Windows, macOS and Linux on GitHub's free runners.
+# Run it by hand (Actions tab -> "build apps" -> Run workflow) to get the files as artifacts,
+# or push a tag like v0.1.0 to also publish them on a GitHub Release, which the download
+# page links to.
+name: build apps
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: Viplav-windows.exe
+          - os: macos-latest        # Apple Silicon Macs
+            asset: Viplav-mac.zip
+          - os: ubuntu-22.04        # older glibc: runs on more Linux versions
+            asset: Viplav-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Linux libraries (microphone, popup, keys)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2 python3-tk xvfb
+      - run: pip install ".[hands]" pyinstaller pytest
+      - name: Tests
+        run: python -m pytest -q tests/test_hands.py
+      - name: Build (Windows, Linux) - one file to download and double-click
+        if: runner.os != 'macOS'
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name Viplav
+          --collect-submodules viplav.hands --collect-data faster_whisper --collect-binaries ctranslate2
+          packaging/launch.py
+      - name: Build (macOS) - an app bundle
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name Viplav --osx-bundle-identifier org.viplav.hands \
+            --collect-submodules viplav.hands --collect-data faster_whisper --collect-binaries ctranslate2 \
+            packaging/launch.py
+          # macOS stops apps that use the microphone without saying why.
+          plutil -insert NSMicrophoneUsageDescription -string "Viplav listens for your voice commands. Audio never leaves this Mac." dist/Viplav.app/Contents/Info.plist
+          codesign --force --deep --sign - dist/Viplav.app   # ad-hoc: no paid Apple account yet
+          ditto -c -k --keepParent dist/Viplav.app dist/Viplav-mac.zip
+      - name: Name the file
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then mv dist/Viplav.exe "dist/${{ matrix.asset }}"; fi
+          if [ "$RUNNER_OS" = "Linux" ]; then mv dist/Viplav "dist/${{ matrix.asset }}"; fi
+      - name: Smoke test the built app
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a "dist/${{ matrix.asset }}" --say "viplav open chrome"; fi
+          if [ "$RUNNER_OS" = "macOS" ]; then dist/Viplav.app/Contents/MacOS/Viplav --say "viplav open chrome"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+      - name: Publish on the release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.asset }}
