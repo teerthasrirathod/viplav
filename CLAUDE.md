@@ -1,25 +1,41 @@
 # Working on VIPLAV
 
-## Principle 1: low cost, always
+**Read `docs/HANDS.md` first: it is the source of truth for the product.** Stage 1 is
+hands-free control of your devices by voice (`viplav/hands/`), in English, Hindi, Telugu and
+Marathi, mixed freely. It listens and acts; it never talks back.
 
-The owner pays for nothing beyond the Claude plan they already have. Every change keeps it that way:
+## Principle 1: the brain is not Claude
 
-- **The brain uses the owner's Claude plan by default** (`VIPLAV_BRAIN=subscription`), through the official, unmodified `claude` program, signed in by the owner. Never make a paid API key required. The API brain stays an option, not the default.
-- **Ears and voice are free.** Use the browser's built-in speech or open-source local models. Never add a paid speech service, or any paid service, without asking first.
-- **Testing spends nothing.** Test against fakes (`tests/` has fake Claude streams and a fake `claude` program). Run the real model only when it's truly needed, keep those runs to a few short turns at low effort, and say when you did.
-- **Hosting, CI and training stay on free tiers:** local machine, GitHub's free Actions for public repositories, and free GPU notebooks (Colab, Kaggle) for model training.
-- **Cheap must not mean stuck.** If something can only be done with a paid service, say what it would cost and offer the closest free alternative. Don't silently drop the feature.
+Nothing in `viplav/hands/` may call Claude or any other AI or speech service. Speech becomes
+text with local Whisper; commands are understood by rules in `viplav/hands/commands.py`; the
+whole loop works offline once the model is downloaded. No text-to-speech.
+
+The older companion app (`viplav/app.py`, `brain.py`, `claude_code.py`, the speech engines,
+`web/`) used Claude and talked back. It is kept only until we decide to remove it; don't
+build on it, and don't import it from `viplav/hands/`.
+
+## Principle 2: frugal, and ship fast
+
+- No paid service without asking first. Free tiers only: local machine, GitHub's free Actions
+  (the repo is public), free GPU notebooks for training.
+- Must run well on the computers people actually have: CPU only, no GPU assumed. Measure the
+  time per command when changing models or prompts.
+- Cheap must not mean stuck: if something needs money (code-signing, Apple's developer
+  account), say what it costs and the closest free alternative.
 
 ## Other principles
 
-- **Languages are first-class:** English, Hindi, Telugu, Lambadi, and mixing them. Each language is written in its own script (see `viplav/languages.py`).
-- **Be honest about what's tested.** Say which parts ran against the real model and which against fakes.
-- **Keep it simple:** plain Python and plain browser JavaScript, with no build step.
+- **Languages are first-class**, each in its own script. When you add a command, add its
+  phrases in all four languages and a test.
+- **Be honest about what's tested.** Say what ran on a real device, what ran in a container,
+  and what only ran against fakes. Real-voice accuracy and real Windows/macOS behaviour are
+  the things most easily over-claimed.
+- **Keep it simple:** plain Python, tkinter for the popup, no build step for the site.
 
 ## Commands
 
 ```bash
-pip install -e ".[dev]" && python -m pytest -q     # tests (no keys, no cost)
-for f in web/*.js; do node --check "$f"; done      # JS syntax
-./run.sh                                           # run locally
+pip install -e ".[hands,dev]" && python -m pytest -q       # tests (no microphone, no screen)
+viplav-hands --say "viplav chrome kholo"                    # check understanding by hand
+python tools/eval_commands.py recordings/ --model small     # accuracy on real recordings
 ```

@@ -20,12 +20,15 @@ dependencies = [
 kokoro = ["kokoro>=0.9", "misaki[en,hi]", "soundfile", "numpy"]  # needs Python 3.10–3.12
 mms = ["transformers>=4.40", "torch", "soundfile", "numpy"]
 indic-parler = ["parler-tts @ git+https://github.com/huggingface/parler-tts.git", "soundfile", "numpy"]
-whisper = ["faster-whisper>=1.1", "numpy"]
+whisper = ["faster-whisper>=1.1", "av<16", "numpy"]  # av 16+ breaks faster-whisper's audio loader
+# Hands-free control of this computer (no Claude, no talking back): viplav-hands
+hands = ["faster-whisper>=1.1", "av<16", "numpy", "sounddevice>=0.4", "pyautogui>=0.9.54", "pyperclip>=1.8"]
 local = ["viplav[kokoro,mms,whisper]"]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27", "numpy"]  # numpy: the listening tests
 
 [project.scripts]
 viplav = "viplav.app:main"
+viplav-hands = "viplav.hands.main:main"
 
 [tool.setuptools]
-packages = ["viplav", "viplav.engines"]
+packages = ["viplav", "viplav.engines", "viplav.hands"]

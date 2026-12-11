@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viplav — run your device hands-free</title>
+<meta name="description" content="Talk to your computer in English, हिंदी, తెలుగు or मराठी — and it does it. Runs fully on your device.">
+<style>
+  :root { --bg:#0b1020; --card:#131a2e; --fg:#f5f7fb; --dim:#9aa4bd; --accent:#22c55e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI","Nirmala UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Telugu",sans-serif;
+         background:var(--bg); color:var(--fg); line-height:1.5; }
+  main { max-width:880px; margin:0 auto; padding:72px 24px 48px; }
+  h1 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.15; margin:0 0 16px; letter-spacing:-0.02em; }
+  .lead { color:var(--dim); font-size:1.15rem; max-width:620px; margin:0 0 40px; }
+  .langs { color:var(--fg); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+  a.dl, span.dl { display:block; padding:18px 16px; border-radius:14px; background:var(--card); color:var(--fg);
+                  text-decoration:none; border:1px solid #232c47; transition:border-color .15s, transform .15s; }
+  a.dl:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .dl b { display:block; font-size:1.05rem; }
+  .dl small { color:var(--dim); }
+  span.dl { opacity:.55; cursor:default; }
+  .note { color:var(--dim); font-size:.9rem; margin:0 0 48px; }
+  h2 { font-size:1.2rem; margin:40px 0 12px; }
+  .say { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  .say div { background:var(--card); border-radius:12px; padding:12px 14px; }
+  .say q { quotes:"“" "”"; }
+  .say small { display:block; color:var(--dim); }
+  ol { color:var(--dim); padding-left:20px; }
+  ol b { color:var(--fg); }
+  footer { color:var(--dim); font-size:.85rem; margin-top:56px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--accent); margin-right:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Run any of your devices hands-free with Viplav.</h1>
+  <p class="lead">Talk to your computer and it does it — in <span class="langs">English, हिंदी, తెలుగు, मराठी</span>, or all of them mixed in one sentence. It listens and acts, and never talks back. Everything runs on your device: your voice never leaves it.</p>
+
+  <div class="grid">
+    <a class="dl" href="https://github.com/teerthasrirathod/viplav/releases/latest/download/Viplav-windows.exe"><b>Windows</b><small>Windows 10 / 11</small></a>
+    <a class="dl" href="https://github.com/teerthasrirathod/viplav/releases/latest/download/Viplav-mac.zip"><b>macOS</b><small>Apple Silicon (M1 or later)</small></a>
+    <a class="dl" href="https://github.com/teerthasrirathod/viplav/releases/latest/download/Viplav-linux"><b>Linux</b><small>X11 desktops</small></a>
+    <span class="dl"><b>Android</b><small>Coming next</small></span>
+    <span class="dl"><b>iPhone</b><small>Coming later</small></span>
+  </div>
+  <p class="note">The first start downloads the speech model once (a few hundred MB); after that it works offline.
+    Viplav isn't code-signed yet, so Windows may say “Windows protected your PC” (click <i>More info → Run anyway</i>),
+    and on a Mac right-click the app and choose <i>Open</i> the first time.</p>
+
+  <h2>Start it, then just say “Viplav …”</h2>
+  <div class="say">
+    <div><q>Viplav, open Chrome</q><small>English</small></div>
+    <div><q>विप्लव, व्हाट्सएप खोलो</q><small>हिंदी</small></div>
+    <div><q>విప్లవ్, యూట్యూబ్ తెరువు</q><small>తెలుగు</small></div>
+    <div><q>विप्लव, आवाज वाढवा</q><small>मराठी</small></div>
+    <div><q>Viplav, type मैं 5 मिनट में आ रहा हूँ</q><small>mixed</small></div>
+    <div><q>Viplav, सो जाओ</q><small>stops listening</small></div>
+  </div>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><b>A small pill sits on your screen</b> <span class="dot"></span>green means listening. Drag it anywhere; click it to pause, pick your language, or quit.</li>
+    <li><b>Say “Viplav” and a command.</b> After one command you can give the next one without the name for a few seconds.</li>
+    <li><b>Pin it to your taskbar or Dock.</b> Opening it again brings the pill back.</li>
+  </ol>
+
+  <footer>Viplav · on <a href="https://github.com/teerthasrirathod/viplav" style="color:inherit">GitHub</a></footer>
+</main>
+</body>
+</html>
