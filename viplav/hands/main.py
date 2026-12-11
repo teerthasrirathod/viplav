@@ -84,15 +84,22 @@ def _single_instance(on_show: Callable[[], None]) -> bool:
     return True
 
 
+def _out(line: str) -> None:
+    """Print when there is a console; the packaged Windows app has none, so use the log."""
+    if sys.stdout is not None:
+        print(line)
+    log.info(line)
+
+
 def _say(text: str, do: bool) -> None:
     from .actions import DesktopBackend, RecordingBackend
 
     heard = understand(text, require_wake=True)
-    print(f"wake word: {heard.woke}\ncommand:   {heard.command}")
+    _out(f"wake word: {heard.woke} | command: {heard.command}")
     if heard.command:
         backend = DesktopBackend() if do else RecordingBackend(sys.platform)
         result = Executor(backend, AppIndex()).run(heard.command)
-        print(f"result:    {result}" + ("" if do else f"\nwould call: {backend.calls}"))
+        _out(f"result: {result}" + ("" if do else f" | would call: {backend.calls}"))
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -110,7 +117,7 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.list_apps:
         for a in sorted(AppIndex().apps, key=lambda a: a.name.lower()):
-            print(a.name)
+            _out(f"app: {a.name}")
         return
     if args.say:
         _say(args.say, args.do)

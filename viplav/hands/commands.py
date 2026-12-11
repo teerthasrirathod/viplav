@@ -59,7 +59,8 @@ VERBS: dict[str, list[str]] = {
     "lock": ["lock screen", "lock computer", "lock", "लॉक", "లాక్"],
 }
 
-PRESS_VERBS = {"press", "hit", "दबाओ", "दबा", "दबाइए", "दाबा", "दाब", "నొక్కు", "నొక్కండి", "dabao", "daba"}
+PRESS_VERBS = {"press", "hit", "दबाओ", "दबा", "दबाइए", "दाबा", "दाब", "నొక్కు", "నొక్కండి", "dabao", "daba",
+               "go", "जाओ", "जा", "jao", "जा", "वेळ", "వెళ్ళు", "వెళ్లు"}  # "go" for "पीछे जाओ", "go back"
 
 # Keys and shortcuts. "mod" means Ctrl on Windows/Linux and Cmd on macOS.
 KEYS: dict[str, tuple[str, ...]] = {

@@ -98,6 +98,7 @@ def test_volume_and_scroll(text, expected):
     ("viplav new tab", ("mod", "t")),
     ("viplav close tab", ("mod", "w")),
     ("viplav टैब बंद करो", ("mod", "w")),
+    ("viplav पीछे जाओ", ("alt", "left")),
 ])
 def test_keys(text, keys):
     assert cmd(text) == Command("key", keys=keys)
@@ -160,6 +161,12 @@ APPS = [App("Google Chrome", "chrome"), App("WhatsApp", "wa"), App("Notepad", "n
 ])
 def test_find_app(spoken, name):
     assert AppIndex(APPS, "win32").find(spoken).name == name
+
+
+def test_a_website_name_never_guesses_an_app():
+    # "gmail" once fuzzily matched "Google Chrome".
+    assert AppIndex(APPS, "win32").find("జీమెయిల్") is None
+    assert run(Command("open", "జీమెయిల్"))[1] == [("url", "https://mail.google.com")]
 
 
 def test_unknown_app_is_none():

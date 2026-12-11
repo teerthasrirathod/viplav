@@ -111,14 +111,19 @@ class AppIndex:
                 return min(whole, key=lambda a: len(a.name))
         if self.platform == "win32" and want in WINDOWS_BUILTINS:
             return App(want.title(), WINDOWS_BUILTINS[want])
-        # Fuzzy, on the consonant outline, to survive Whisper's spelling.
+        if want in SITES:
+            return None  # "gmail" is a website: never guess an app for it
+        # Fuzzy, on the consonant outline, to survive Whisper's spelling. Short outlines are
+        # too easy to confuse ("gml" vs "gl"), so only longer names are guessed.
         want_sk = skeleton(want)
+        if len(want_sk) < 4:
+            return None
         best, best_score = None, 0.0
         for n, a in names.items():
             score = max(difflib.SequenceMatcher(None, want_sk, skeleton(part)).ratio() for part in [n, *n.split()])
             if score > best_score:
                 best, best_score = a, score
-        return best if best_score >= 0.8 else None
+        return best if best_score >= 0.85 else None
 
     @staticmethod
     def site(spoken: str) -> str | None:
