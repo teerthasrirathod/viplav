@@ -24,7 +24,7 @@ whisper = ["faster-whisper>=1.1", "av<16", "numpy"]  # av 16+ breaks faster-whis
 # Hands-free control of this computer (no Claude, no talking back): viplav-hands
 hands = ["faster-whisper>=1.1", "av<16", "numpy", "sounddevice>=0.4", "pyautogui>=0.9.54", "pyperclip>=1.8"]
 local = ["viplav[kokoro,mms,whisper]"]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = ["pytest>=8", "httpx>=0.27", "numpy"]  # numpy: the listening tests
 
 [project.scripts]
 viplav = "viplav.app:main"
