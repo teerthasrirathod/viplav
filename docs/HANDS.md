@@ -77,6 +77,8 @@ Tested here (Linux container, no microphone):
   volume and the microphone permission prompt need a person to try them.
 - Linux Wayland desktops: synthetic key presses need X11.
 
+Testing on Windows: work through [TESTING_WINDOWS.md](TESTING_WINDOWS.md).
+
 ## Score it on real voices
 
 Each founder records ~20 commands in their own mix (any recorder; WAV/M4A/MP3 all work),

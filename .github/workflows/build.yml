@@ -1,12 +1,17 @@
-# Builds the downloadable app for Windows, macOS and Linux on GitHub's free runners.
-# Run it by hand (Actions tab -> "build apps" -> Run workflow) to get the files as artifacts,
-# or push a tag like v0.1.0 to also publish them on a GitHub Release, which the download
-# page links to.
+# Builds the downloadable app for Windows, macOS and Linux on GitHub's free runners, then
+# publishes all three as a new GitHub Release ("v0.1.<run number>"), marked latest. The
+# download page links to releases/latest, so every push to main that touches the app gives
+# testers a fresh build at the same links about 10 minutes later.
 name: build apps
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["viplav/hands/**", "packaging/**", "pyproject.toml", ".github/workflows/build.yml"]
+
+concurrency:
+  group: build-apps
+  cancel-in-progress: true   # a newer push makes the older build pointless
 
 jobs:
   build:
@@ -62,8 +67,24 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
-      - name: Publish on the release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: dist/${{ matrix.asset }}
+          path: assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Viplav 0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            Test build from ${{ github.sha }}.
+            Download the file for your computer below. The first start downloads the speech model once.
+          files: assets/*
